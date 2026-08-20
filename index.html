@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>충주 감성투어 큐레이터 · Localo</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --green:#0a9460; --green-d:#077551; --green-dd:#054c39;
+  --mint:#eef7f2; --mint-2:#f6fbf8; --card:#ffffff;
+  --ink:#16261f; --ink-2:#3d5249; --muted:#728a7f; --line:#e2ede7;
+  --gold:#e0972b; --gold-soft:#fbf1dd;
+  --shadow:0 6px 24px rgba(7,79,57,.08); --shadow-lg:0 12px 40px rgba(7,79,57,.14);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;
+  background:var(--mint); color:var(--ink);
+  line-height:1.5; letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:460px; margin:0 auto; min-height:100vh; background:var(--mint); position:relative; padding-bottom:96px}
+@media(min-width:461px){ .wrap{box-shadow:0 0 60px rgba(7,79,57,.10)} }
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky; top:0; z-index:40; background:rgba(238,247,242,.86); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:12px 18px; display:flex; align-items:center; gap:10px}
+.topbar img{width:30px;height:30px;display:block}
+.topbar .bt{display:flex;flex-direction:column;line-height:1.05}
+.topbar .bt b{font-size:15px;font-weight:800;color:var(--green-d)}
+.topbar .bt span{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.topbar .tag{margin-left:auto;font-size:10px;font-weight:700;color:var(--green-d);background:#dff0e8;padding:4px 9px;border-radius:20px}
+
+/* ---------- screens ---------- */
+.screen{display:none;animation:fade .35s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pad{padding:20px 18px}
+
+/* ---------- hero / intro ---------- */
+.hero{padding:30px 18px 8px;text-align:center}
+.hero .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--green);text-transform:uppercase}
+.hero h1{font-size:27px;font-weight:800;margin:10px 0 6px;line-height:1.22;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero p{font-size:14px;color:var(--ink-2);margin:0 auto;max-width:320px}
+.hero .mark{width:64px;height:64px;margin:0 auto 4px;display:block}
+
+.startcard{margin:18px 18px 0;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
+.startcard .top{padding:22px 20px 18px;background:linear-gradient(135deg,var(--green) 0%,var(--green-d) 100%);color:#fff}
+.startcard .top .k{font-size:11px;font-weight:800;letter-spacing:.1em;opacity:.9;text-transform:uppercase}
+.startcard .top h2{font-size:21px;font-weight:800;margin:6px 0 4px;letter-spacing:-.02em}
+.startcard .top p{font-size:12.5px;opacity:.92;margin:0}
+.startcard .rows{padding:6px 6px}
+.opt{display:flex;align-items:center;gap:13px;padding:15px 15px;border-radius:14px;cursor:pointer;transition:background .15s}
+.opt:active{background:var(--mint)}
+.opt .ico{width:42px;height:42px;border-radius:12px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.opt .tx{flex:1}
+.opt .tx b{font-size:15px;font-weight:700;display:block}
+.opt .tx span{font-size:12px;color:var(--muted)}
+.opt .arw{color:var(--green);font-size:19px;font-weight:700}
+.opt+.opt{border-top:1px solid var(--line)}
+
+.miniStats{display:flex;gap:8px;margin:16px 18px 0}
+.miniStats .s{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.miniStats .s b{display:block;font-size:19px;font-weight:800;color:var(--green-d);letter-spacing:-.02em}
+.miniStats .s span{font-size:10.5px;color:var(--muted);font-weight:600}
+.disc{font-size:10.5px;color:var(--muted);text-align:center;padding:18px 26px 6px;line-height:1.5}
+
+/* ---------- balance game ---------- */
+.gameHead{padding:16px 18px 4px}
+.progress{display:flex;gap:6px;margin-bottom:4px}
+.progress i{height:5px;flex:1;background:var(--line);border-radius:3px;transition:background .3s}
+.progress i.done{background:var(--green)}
+.progress i.cur{background:var(--green);opacity:.45}
+.qcount{font-size:11.5px;font-weight:700;color:var(--muted)}
+.qtitle{font-size:22px;font-weight:800;letter-spacing:-.02em;padding:6px 18px 2px;line-height:1.3}
+.qsub{font-size:12.5px;color:var(--muted);padding:0 18px 16px}
+.choices{padding:0 14px;display:flex;flex-direction:column;gap:13px}
+.choice{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px 18px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s;text-align:left;overflow:hidden}
+.choice:active{transform:scale(.98)}
+.choice .em{font-size:30px;display:block;margin-bottom:8px}
+.choice b{font-size:16.5px;font-weight:700;display:block;letter-spacing:-.01em}
+.choice span{font-size:12.5px;color:var(--muted);display:block;margin-top:3px}
+.choice .vs{position:absolute;top:14px;right:16px;font-size:11px;font-weight:800;color:var(--line)}
+.choice.pick{border-color:var(--green);box-shadow:0 8px 24px rgba(10,148,96,.18)}
+.orwrap{display:flex;align-items:center;justify-content:center;margin:-4px 0}
+.orwrap span{font-size:12px;font-weight:800;color:var(--green);background:var(--mint);padding:2px 12px;border-radius:20px;border:1px solid var(--line)}
+.gback{display:inline-flex;align-items:center;gap:5px;margin:16px 0 0 18px;font-size:13px;color:var(--muted);font-weight:600;background:none;border:none;cursor:pointer}
+
+/* loading */
+.loading{padding:70px 30px;text-align:center}
+.spin{width:52px;height:52px;margin:0 auto 22px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--green);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading p{font-size:15px;font-weight:700;color:var(--green-d)}
+.loading small{font-size:12px;color:var(--muted)}
+
+/* ---------- result ---------- */
+.resultHead{background:linear-gradient(150deg,var(--green) 0%,var(--green-dd) 130%);color:#fff;padding:26px 20px 22px;border-radius:0 0 26px 26px;text-align:center;position:relative}
+.resultHead .typeEm{font-size:44px;line-height:1}
+.resultHead .typeK{font-size:11px;font-weight:800;letter-spacing:.12em;opacity:.85;text-transform:uppercase;margin-top:8px}
+.resultHead h2{font-size:24px;font-weight:800;margin:3px 0 8px;letter-spacing:-.02em}
+.resultHead .tline{font-size:13px;opacity:.94;max-width:300px;margin:0 auto}
+.resultHead .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.resultHead .chips i{font-style:normal;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);padding:5px 11px;border-radius:20px}
+
+.sec{padding:22px 18px 0}
+.sec .lb{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sec .lb b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.sec .lb .n{font-size:11px;color:var(--muted);font-weight:600;margin-left:auto}
+
+/* timeline course */
+.tl{position:relative;padding-left:6px}
+.stop{display:flex;gap:14px;position:relative;padding-bottom:18px}
+.stop:before{content:"";position:absolute;left:15px;top:34px;bottom:-2px;width:2px;background:var(--line)}
+.stop:last-child:before{display:none}
+.dot{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--mint);border:2px solid var(--green);z-index:1}
+.stopbody{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
+.stopbody .r1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.stopbody .r1 b{font-size:15px;font-weight:700}
+.stopbody .slot{font-size:10.5px;font-weight:800;color:var(--green-d);background:#e2f1ea;padding:2px 8px;border-radius:20px}
+.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px}
+.badge.free{color:#2a7d55;background:#e2f1ea}
+.badge.paid{color:#b06b00;background:var(--gold-soft)}
+.badge.partner{color:#fff;background:var(--green)}
+.badge.spot{color:var(--green-d);background:#dff0e8}
+.stopbody p{font-size:12.5px;color:var(--ink-2);margin:6px 0 0}
+.stopbody .meta{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.stopbody .meta em{font-style:normal;font-weight:700;color:var(--gold)}
+.stopbody .sat{color:#2a7d55;font-weight:700}
+
+/* refund card */
+.refund{margin:20px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.refund .rt{background:var(--gold-soft);padding:16px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f0e2c4}
+.refund .rt .g{font-size:24px}
+.refund .rt b{font-size:15px;font-weight:800;color:#8a5a00}
+.refund .rt span{font-size:11px;color:#a97b28;display:block;font-weight:600}
+.refund .body{padding:16px 18px}
+.qual{display:flex;gap:8px;margin-bottom:14px}
+.qual .q{flex:1;border-radius:12px;padding:10px;text-align:center;border:1px solid var(--line)}
+.qual .q.ok{background:#eaf6ef;border-color:#c7e6d5}
+.qual .q.no{background:#fdf0ec;border-color:#f4d5c9}
+.qual .q .ic{font-size:16px}
+.qual .q .t{font-size:11px;font-weight:700;margin-top:3px}
+.qual .q .d{font-size:10px;color:var(--muted)}
+.calc{border-top:1px dashed var(--line);padding-top:12px}
+.calc .row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;color:var(--ink-2)}
+.calc .row.tot{font-weight:800;color:var(--ink);font-size:14px;padding-top:8px;border-top:1px solid var(--line);margin-top:5px}
+.refundBig{text-align:center;margin-top:14px;padding:16px;background:var(--green);border-radius:14px;color:#fff}
+.refundBig .lab{font-size:11px;font-weight:700;opacity:.9}
+.refundBig .amt{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.refundBig .net{font-size:11.5px;opacity:.9;margin-top:3px}
+.warn{background:#fdf6e3;border:1px solid #f0e2c4;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#8a5a00;margin-top:12px;font-weight:600}
+
+.acts{padding:22px 18px 8px;display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;border-radius:14px;font-size:15px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(10,148,96,.28)}
+.btn.sec{background:var(--card);color:var(--green-d);border:1.5px solid var(--line)}
+.btn.gold{background:var(--gold);color:#fff}
+
+/* ---------- direct input ---------- */
+.field{padding:18px 18px 0}
+.field .fl{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.field .fl em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--green);width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:11px 15px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px}
+.pill:active{transform:scale(.97)}
+.pill.on{background:var(--green);border-color:var(--green);color:#fff}
+
+/* ---------- half-price helper ---------- */
+.hpHero{background:linear-gradient(135deg,var(--gold) 0%,#c47d10 100%);color:#fff;padding:24px 20px;border-radius:0 0 24px 24px}
+.hpHero .k{font-size:11px;font-weight:800;letter-spacing:.1em;opacity:.9;text-transform:uppercase}
+.hpHero h2{font-size:22px;font-weight:800;margin:6px 0 5px}
+.hpHero p{font-size:12.5px;opacity:.95;margin:0}
+.hpHero .rr{display:flex;gap:8px;margin-top:14px}
+.hpHero .rr .b{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:10px;text-align:center}
+.hpHero .rr .b b{display:block;font-size:19px;font-weight:800}
+.hpHero .rr .b span{font-size:10px;opacity:.9;font-weight:600}
+
+.steps{padding:20px 18px 0;position:relative}
+.stepItem{display:flex;gap:14px;padding-bottom:16px;position:relative}
+.stepItem:before{content:"";position:absolute;left:16px;top:36px;bottom:-2px;width:2px;background:var(--line)}
+.stepItem:last-child:before{display:none}
+.stepNum{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;z-index:1}
+.stepNum.gold{background:var(--gold)}
+.stepTx{flex:1;padding-top:2px}
+.stepTx b{font-size:15px;font-weight:700;display:block}
+.stepTx p{font-size:12.5px;color:var(--ink-2);margin:4px 0 0}
+.stepTx .due{font-size:11px;font-weight:700;color:var(--gold);margin-top:4px;display:inline-block}
+
+.checklist{margin:6px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 4px;box-shadow:var(--shadow)}
+.chk{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;cursor:pointer}
+.chk+.chk{border-top:1px solid var(--line)}
+.chk .box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;transition:.15s;margin-top:1px}
+.chk.on .box{background:var(--green);border-color:var(--green)}
+.chk .ct b{font-size:14px;font-weight:700;display:block;transition:.15s}
+.chk.on .ct b{color:var(--muted);text-decoration:line-through}
+.chk .ct span{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.chkbar{height:6px;background:var(--line);border-radius:4px;margin:12px 18px 0;overflow:hidden}
+.chkbar i{display:block;height:100%;background:var(--green);width:0;transition:width .35s;border-radius:4px}
+.chkNote{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 18px 0;font-weight:600}
+
+/* consume checker */
+.cc{margin:8px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.cc h4{font-size:14px;font-weight:800;margin:0 0 4px}
+.cc .sub{font-size:11.5px;color:var(--muted);margin-bottom:12px}
+.ccGrid{display:flex;gap:7px;flex-wrap:wrap}
+.ccItem{font-size:12px;font-weight:600;padding:8px 12px;border-radius:20px;border:1.5px solid var(--line);cursor:pointer;transition:.12s}
+.ccItem:active{transform:scale(.96)}
+.ccItem.ok{background:#eaf6ef;border-color:#a7d8bd;color:#2a7d55}
+.ccItem.no{background:#fdf0ec;border-color:#f0c3b2;color:#c0492a;text-decoration:line-through}
+.ccOut{margin-top:12px;font-size:12.5px;font-weight:700;padding:11px;border-radius:12px;text-align:center;display:none}
+.ccOut.show{display:block}
+
+.linkcard{margin:16px 18px 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 13px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);display:block}
+.lk .e{font-size:20px}
+.lk b{font-size:13px;font-weight:700;display:block;margin-top:6px}
+.lk span{font-size:11px;color:var(--muted)}
+.lk.full{grid-column:1/3}
+
+/* ---------- bottom nav ---------- */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;background:none;border:none;padding:11px 4px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;color:var(--muted)}
+.nav button .ni{font-size:20px;line-height:1}
+.nav button .nt{font-size:10.5px;font-weight:700}
+.nav button.on{color:var(--green)}
+
+.footNote{font-size:10px;color:var(--muted);text-align:center;padding:16px 24px 4px;line-height:1.6}
+.sectionTitle{font-size:12px;font-weight:800;color:var(--green-d);letter-spacing:.05em;padding:20px 18px 0;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <img id="brandIcon" alt="Localo">
+    <div class="bt"><b>충주 감성투어 큐레이터</b><span>powered by Localo · 로컬로</span></div>
+    <div class="tag">DEMO</div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section id="s-home" class="screen on">
+    <div class="hero">
+      <img class="mark" id="heroMark" alt="">
+      <div class="eyebrow">Chungju Sensory Tour</div>
+      <h1>몇 번의 선택으로<br><em>나만의 충주</em>가 완성돼요</h1>
+      <p>여행 취향을 고르면 충주 관광지 2곳 + 로컬 체험 코스를 짜주고, 반값여행 환급액까지 계산해 드려요.</p>
+    </div>
+
+    <div class="startcard">
+      <div class="top">
+        <div class="k">추천 방식 선택</div>
+        <h2>충주 여행 밸런스 게임 🎯</h2>
+        <p>둘 중 하나만 고르면 끝. 6번이면 코스가 나와요.</p>
+      </div>
+      <div class="rows">
+        <div class="opt" onclick="startGame()">
+          <div class="ico">🎯</div>
+          <div class="tx"><b>밸런스 게임으로 추천받기</b><span>가볍게 탭 6번, 재미있게 골라요</span></div>
+          <div class="arw">›</div>
+        </div>
+        <div class="opt" onclick="go('direct')">
+          <div class="ico">✍️</div>
+          <div class="tx"><b>직접 입력하기</b><span>테마·동행·일정을 바로 선택</span></div>
+          <div class="arw">›</div>
+        </div>
+        <div class="opt" onclick="go('halfprice')">
+          <div class="ico">💸</div>
+          <div class="tx"><b>충주반값여행 신청·인증 도우미</b><span>최대 50% 환급, 절차를 쉽게</span></div>
+          <div class="arw">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="miniStats">
+      <div class="s"><b>13곳</b><span>관광지</span></div>
+      <div class="s"><b>22곳+</b><span>로컬 체험</span></div>
+      <div class="s"><b>최대 50%</b><span>반값 환급</span></div>
+    </div>
+    <p class="disc">※ 본 화면은 <b>제안서 데모</b>입니다. 체험 가격·조건은 공개 후기·자료 기반 참고치(일부 추정)이며 실제와 다를 수 있어, 파트너사 확정 견적으로 교체됩니다. 실제 여행·후기 데이터가 쌓이면 추천 알고리즘을 고도화합니다.</p>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="s-game" class="screen">
+    <div class="gameHead">
+      <div class="progress" id="prog"></div>
+      <div class="qcount" id="qcount"></div>
+    </div>
+    <div class="qtitle" id="qtitle"></div>
+    <div class="qsub" id="qsub"></div>
+    <div class="choices" id="choices"></div>
+    <button class="gback" onclick="gameBack()">‹ 이전</button>
+  </section>
+
+  <!-- ============ LOADING ============ -->
+  <section id="s-load" class="screen">
+    <div class="loading">
+      <div class="spin"></div>
+      <p id="loadMsg">충주 구석구석 뒤지는 중…</p>
+      <small>취향에 맞는 코스를 짜고 있어요</small>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="s-result" class="screen"><div id="resultBox"></div></section>
+
+  <!-- ============ DIRECT ============ -->
+  <section id="s-direct" class="screen">
+    <div class="pad" style="padding-bottom:6px">
+      <div class="eyebrow" style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--green)">DIRECT PICK</div>
+      <h1 style="font-size:22px;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em">직접 골라 추천받기</h1>
+      <p style="font-size:13px;color:var(--ink-2);margin:0">원하는 조건을 선택하면 바로 코스를 짜드려요.</p>
+    </div>
+    <div class="field">
+      <div class="fl"><em>1</em> 여행 테마 <span style="font-size:11px;color:var(--muted);font-weight:600">· 복수 선택 가능</span></div>
+      <div class="pills" id="dTheme"></div>
+    </div>
+    <div class="field">
+      <div class="fl"><em>2</em> 동행 형태</div>
+      <div class="pills" id="dParty"></div>
+    </div>
+    <div class="field">
+      <div class="fl"><em>3</em> 일정</div>
+      <div class="pills" id="dDur"></div>
+    </div>
+    <div class="acts" style="padding-top:24px">
+      <button class="btn pri" onclick="runDirect()">이 조건으로 코스 추천 →</button>
+    </div>
+  </section>
+
+  <!-- ============ HALFPRICE ============ -->
+  <section id="s-halfprice" class="screen">
+    <div class="hpHero">
+      <div class="k">Chungju Half-price Travel</div>
+      <h2>충주반값여행, 이렇게 받아요 💸</h2>
+      <p>관외 관광객이 충주에서 소비하면 결제액의 최대 50%를 충주사랑상품권으로 돌려받는 충주시 공식 사업.</p>
+      <div class="rr">
+        <div class="b"><b>30%</b><span>당일 환급</span></div>
+        <div class="b"><b>50%</b><span>숙박 환급</span></div>
+        <div class="b"><b>20만원</b><span>팀 최대</span></div>
+      </div>
+    </div>
+
+    <div class="sectionTitle">신청부터 환급까지 6단계</div>
+    <div class="steps" id="hpSteps"></div>
+
+    <div class="sectionTitle">정산 준비물 체크리스트</div>
+    <div class="chkbar"><i id="chkFill"></i></div>
+    <div class="chkNote" id="chkNote">여행 후 정산 신청에 필요한 서류예요</div>
+    <div class="checklist" id="checklist"></div>
+
+    <div class="sectionTitle">이 소비, 환급될까?</div>
+    <div class="cc">
+      <h4>소비 인정 여부 체커</h4>
+      <div class="sub">여행 중 지출할 업종을 눌러 확인하세요. 환급 제외 업종은 미리 걸러드려요.</div>
+      <div class="ccGrid" id="ccGrid"></div>
+      <div class="ccOut" id="ccOut"></div>
+    </div>
+
+    <div class="sectionTitle">바로가기</div>
+    <div class="linkcard">
+      <a class="lk" href="https://www.cjhalfprice.com/advance/req" target="_blank" rel="noopener"><div class="e">📝</div><b>사전신청</b><span>여행 1일 전까지</span></a>
+      <a class="lk" href="https://www.cjhalfprice.com/myapply/chk?dstUrl=req" target="_blank" rel="noopener"><div class="e">🧾</div><b>정산신청</b><span>여행 후 7일 이내</span></a>
+      <a class="lk" href="https://www.cjhalfprice.com/mber/affiliate/list" target="_blank" rel="noopener"><div class="e">🏪</div><b>가맹점 조회</b><span>포인트 사용처</span></a>
+      <a class="lk" href="https://www.cjhalfprice.com/notice/detail?id=1" target="_blank" rel="noopener"><div class="e">🏨</div><b>숙박확인서 양식</b><span>숙박여행 필수</span></a>
+      <a class="lk full" href="https://www.cjhalfprice.com/" target="_blank" rel="noopener"><div class="e">🔗</div><b>충주반값여행 공식 홈페이지</b><span>cjhalfprice.com · 콜센터 043-845-0148</span></a>
+    </div>
+    <p class="footNote">위 절차·금액은 충주반값여행 공식 홈페이지(2026년 기준) 안내를 정리한 것으로, 배정 소진·정책 변경 시 달라질 수 있습니다. 신청 전 공식 홈페이지를 확인하세요.</p>
+  </section>
+
+  <div class="footNote" style="padding-bottom:80px">ⓒ 2026 로컬로(Localo) · 충주 감성투어 전담여행사 제안 데모</div>
+</div>
+
+<!-- bottom nav -->
+<nav class="nav">
+  <button id="nav-home" class="on" onclick="go('home')"><span class="ni">🏠</span><span class="nt">홈</span></button>
+  <button id="nav-game" onclick="startGame()"><span class="ni">🎯</span><span class="nt">밸런스</span></button>
+  <button id="nav-direct" onclick="go('direct')"><span class="ni">✍️</span><span class="nt">직접입력</span></button>
+  <button id="nav-halfprice" onclick="go('halfprice')"><span class="ni">💸</span><span class="nt">반값여행</span></button>
+</nav>
+
+<script>
+/* ---------- brand logo (base64) ---------- */
+const LOGO="data:image/png;base64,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";
+document.getElementById('brandIcon').src=LOGO;
+document.getElementById('heroMark').src=LOGO;
+
+/* ================= DATA ================= */
+// themes: 힐링 액티브 미식 문화 공예 농촌 온천
+const SPOTS=[ // 관광지 (반값여행 지정 관광지 후보)
+ {n:"관아골·성내동 원도심",t:["힐링","문화"],tag:["감성","산책","카페","원도심"],free:true,price:0,slot:"morning",hub:"연계 허브",d:"청년 카페·공방이 모인 도시재생 골목. 필름카메라 들고 라포를 여는 워밍업 코스."},
+ {n:"중앙탑사적공원",t:["힐링","문화"],tag:["포토","커플","산책"],free:true,price:0,slot:"day",hub:"중심관광지 2위",d:"탄금호변 칠층석탑과 잔디밭. 한복·피크닉·자전거를 붙이기 좋은 충주의 상징 스팟."},
+ {n:"탄금대",t:["문화","힐링"],tag:["역사","산책","자연"],free:true,price:0,slot:"day",hub:"중심관광지 3위",d:"우륵이 가야금을 탄 남한강 절경의 역사 공원. 조용한 산책로."},
+ {n:"활옥동굴",t:["액티브","문화"],tag:["실내","포토","이색"],free:false,price:10000,slot:"day",hub:"입장객 1위",d:"연중 11~15℃ 폐광 동굴. 여름·우천에도 강한 실내 포토 스팟, 투명카약 연계."},
+ {n:"수주팔봉 출렁다리",t:["액티브","힐링"],tag:["포토","자연"],free:true,price:0,slot:"day",hub:"중심관광지 5위",d:"기암 병풍과 출렁다리. 2030 인스타 인기 포토 명소."},
+ {n:"악어봉",t:["힐링"],tag:["포토","전망","자연"],free:true,price:0,slot:"day",hub:"중심관광지 28위",d:"충주호에 잠긴 능선이 악어 떼처럼 보이는 전망 포인트."},
+ {n:"탄금호 무지개길",t:["힐링","문화"],tag:["야경","포토","커플","산책"],free:true,price:0,slot:"evening",hub:"야간관광 명소",d:"물 위를 걷는 부유식 다리. 해질녘~야경 마무리 코스로 최적."},
+ {n:"세계무술박물관",t:["문화"],tag:["역사","실내","가족"],free:true,price:0,slot:"day",hub:"택견 유네스코",d:"유네스코 무형유산 택견의 본거지. 외국인·문화 테마의 핵심 무료 관광지."},
+ {n:"충주 라바랜드",t:["액티브"],tag:["가족","포토"],free:false,price:6000,slot:"day",hub:"입장객 15위",d:"타워드롭·하늘자전거 등 신규 개장 놀이 스팟."},
+ {n:"오대호아트팩토리",t:["문화","공예"],tag:["가족","예술","포토"],free:false,price:7000,slot:"day",hub:"입장객 18위",d:"폐교를 채운 정크아트·아트봇 체험. 가족·예술 테마."},
+ {n:"충주고구려천문과학관",t:["문화"],tag:["가족","실내"],free:false,price:3500,slot:"evening",hub:"입장객 23위",d:"별 관측·특강 프로그램. 저녁 코스로 좋은 실내 관광지."},
+ {n:"수안보온천",t:["힐링","온천"],tag:["힐링","온천"],free:false,price:12000,slot:"evening",hub:"입장객 2위",d:"알칼리성 53℃ '왕의 온천'. 1박 힐링 마무리의 정석."},
+ {n:"앙성탄산온천",t:["힐링","온천"],tag:["힐링","온천"],free:false,price:12000,slot:"evening",hub:"입장객 16위",d:"원수 탄산 비율 국내 최고 탄산온천. 피부에 닿는 탄산 기포감."},
+];
+const PARTNERS=[ // 파트너사 유료 체험 (공모 필수요건 + 반값 소비)
+ {n:"중원당 청명주 전통주체험",t:["미식"],price:20000,for:"성인·전통주 애호가",sat:"매우 높음",note:"대통령상 양조장",est:false},
+ {n:"양조장투어 '나는 술로'",t:["미식"],price:110000,for:"성인",sat:"신규 운영",note:"4개 양조장·식사·기념품 포함",est:false},
+ {n:"블루웨일 수제맥주 4종 시음",t:["미식"],price:15000,for:"성인·커플",sat:"매우 높음",note:"충주 최초 수제맥주공장",est:true},
+ {n:"미라실울프 와이너리 시음",t:["미식"],price:20000,for:"커플·와인 애호가",sat:"매우 높음",note:"대상 수상 와인",est:true},
+ {n:"작은알저스 와이너리 투어",t:["미식"],price:40000,for:"커플·가족",sat:"매우 높음",note:"예술 콜라보 전시",est:false},
+ {n:"활옥동굴 투명카약",t:["액티브"],price:5000,for:"누구나",sat:"높음",note:"동굴 호수 카약, 조기 마감",est:false},
+ {n:"중앙탑 '입고놀까' 한복체험",t:["문화","힐링"],price:15000,for:"커플·포토",sat:"인기",note:"한복·개화기 의상 대여",est:true},
+ {n:"탄금호 '타고놀까' 자전거",t:["액티브"],price:10000,for:"누구나",sat:"인기",note:"탄금호 라이딩",est:true},
+ {n:"천연염색 충주풀물꽃물",t:["공예"],price:20000,for:"가족·커플·단체",sat:"높음",note:"스카프 천연염색",est:false},
+ {n:"지아세라믹공방 도자기",t:["공예"],price:20000,for:"가족·커플",sat:"매우 높음",note:"핸드페인팅 컵",est:false},
+ {n:"충주커피박물관 향수 만들기",t:["공예"],price:15000,for:"가족·커플",sat:"매우 높음",note:"리뷰 128건",est:false},
+ {n:"충주유기농체험 미니정원",t:["공예","농촌"],price:15000,for:"가족·어르신",sat:"매우 높음",note:"친환경 화분",est:false},
+ {n:"새봄농원 사과따기",t:["농촌"],price:12000,for:"가족",sat:"매우 높음",note:"9~11월 계절 한정",est:true,season:"가을"},
+ {n:"진농원 원예·목공 체험",t:["공예","농촌"],price:15000,for:"단체·가족",sat:"매우 높음",note:"쿠킹·목공 선택",est:false},
+ {n:"능암탄산온천 온천+사우나",t:["힐링","온천"],price:19000,for:"가족·개인",sat:"매우 높음",note:"리뉴얼 화제",est:false},
+ {n:"깊은산속 옹달샘 요가·명상",t:["힐링"],price:30000,for:"성인·개인",sat:"매우 높음",note:"싱잉볼·숲멍 힐링",est:true},
+ {n:"남한강승마클럽 승마체험",t:["액티브"],price:50000,for:"커플·가족",sat:"매우 높음",note:"방송 다수",est:true},
+ {n:"드림숲 힐링 산책",t:["힐링"],price:10000,for:"가족·커플",sat:"매우 높음",note:"벚꽃·꽃잔디 명소",est:false},
+ {n:"천등산 사과고추장 만들기",t:["미식","공예"],price:15000,for:"가족·어르신",sat:"매우 높음",note:"농가 발효체험",est:false},
+ {n:"긴들체험마을 사과팝콘",t:["미식","농촌"],price:17500,for:"가족",sat:"매우 높음",note:"'팝콘마을' 세트",est:false},
+ {n:"마치공작소 천연염색",t:["공예"],price:20000,for:"가족·국제",sat:"매우 높음",note:"관광두레 전국 최상위",est:true},
+ {n:"수안보온천욕 체험",t:["힐링","온천"],price:15000,for:"누구나",sat:"높음",note:"알칼리 온천",est:true},
+];
+const EATS={ // 맛집 (내비 인기 검색 상위)
+ 미식:[{n:"메밀마당 중앙탑본점",c:"한식",r:"인기 1위"},{n:"중앙탑막국수 본점",c:"한식",r:"인기 5위"},{n:"남한강막국수 중앙탑본점",c:"한식",r:"인기 7위"}],
+ 힐링:[{n:"게으른악어",c:"카페",r:"인기 2위"},{n:"카페레이크249",c:"카페",r:"호수뷰"},{n:"커피단월",c:"카페",r:"인기 6위"}],
+ 기본:[{n:"외갓집",c:"한식",r:"인기 8위"},{n:"정가네명태 충주본점",c:"한식",r:"인기 15위"}]
+};
+
+/* ================= BALANCE GAME ================= */
+const QUESTIONS=[
+ {q:"충주 도착! 짐 풀고 첫 발걸음은?",s:"여행의 출발 온도를 정해요",
+  a:{em:"☕",b:"골목·카페부터 천천히",sub:"원도심 감성에 스며들기",add:{힐링:1,문화:1}},
+  b:{em:"🏞️",b:"바로 탁 트인 자연으로",sub:"활짝 열린 풍경 속으로",add:{액티브:1}}},
+ {q:"이번 여행에서 채우고 싶은 건?",s:"여행의 목적을 골라요",
+  a:{em:"🧘",b:"지친 나를 위한 쉼",sub:"온천·숲·명상 힐링",add:{힐링:2,온천:1}},
+  b:{em:"⚡",b:"안 해본 걸 해보는 모험",sub:"카약·승마·액티비티",add:{액티브:2}}},
+ {q:"충주에서 이건 꼭 해보고 싶다!",s:"손에 남기고 싶은 경험",
+  a:{em:"🍶",b:"지역 술·디저트 체험",sub:"양조장·와이너리 투어",add:{미식:2}},
+  b:{em:"🎨",b:"손으로 만드는 기념품",sub:"공예·천연염색·도자기",add:{공예:2}}},
+ {q:"함께 가는 사람은?",s:"환급 한도가 달라져요",
+  a:{em:"🙋",b:"혼자, 나만의 속도로",sub:"온전한 나의 시간",set:{party:"개인"}},
+  b:{em:"👯",b:"둘 이상, 같이의 재미",sub:"2인 이상 팀 여행",set:{party:"팀"}}},
+ {q:"충주에 머무는 시간은?",s:"당일이냐 1박이냐",
+  a:{em:"☀️",b:"당일치기, 알차게",sub:"부지런한 하루",set:{dur:"당일"}},
+  b:{em:"🌙",b:"1박 2일, 여유롭게",sub:"온천·야경까지 풀코스",set:{dur:"숙박"}}},
+ {q:"여행 사진첩에 남기고 싶은 건?",s:"마지막 취향 한 스푼",
+  a:{em:"📸",b:"인생샷 포토스팟",sub:"전망·야경·감성 컷",add:{포토_x:1,힐링:1}},
+  b:{em:"🙌",b:"체험하는 내 모습",sub:"몰입하고 만드는 순간",add:{액티브:1,공예:1}}},
+];
+let gi=0, profile=null;
+
+function resetProfile(){return {힐링:0,액티브:0,미식:0,문화:0,공예:0,농촌:0,온천:0,포토_x:0,party:"개인",dur:"당일",history:[]};}
+function startGame(){ gi=0; profile=resetProfile(); go('game'); renderQ(); }
+function renderQ(){
+ const Q=QUESTIONS[gi];
+ const prog=document.getElementById('prog'); prog.innerHTML="";
+ QUESTIONS.forEach((_,i)=>{const el=document.createElement('i'); if(i<gi)el.className="done"; if(i===gi)el.className="cur"; prog.appendChild(el);});
+ document.getElementById('qcount').textContent=`Q${gi+1} / ${QUESTIONS.length}`;
+ document.getElementById('qtitle').textContent=Q.q;
+ document.getElementById('qsub').textContent=Q.s;
+ const c=document.getElementById('choices'); c.innerHTML="";
+ [["a",Q.a],["b",Q.b]].forEach(([k,opt],idx)=>{
+   const div=document.createElement('div'); div.className="choice";
+   div.innerHTML=`<span class="vs">${idx===0?'A':'B'}</span><span class="em">${opt.em}</span><b>${opt.b}</b><span>${opt.sub}</span>`;
+   div.onclick=()=>pick(k);
+   c.appendChild(div);
+   if(idx===0){const o=document.createElement('div');o.className="orwrap";o.innerHTML="<span>VS</span>";c.appendChild(o);}
+ });
+}
+function pick(k){
+ const opt=QUESTIONS[gi][k];
+ if(opt.add)for(const key in opt.add)profile[key]+=opt.add[key];
+ if(opt.set)for(const key in opt.set)profile[key]=opt.set[key];
+ profile.history.push(k);
+ gi++;
+ if(gi<QUESTIONS.length){ renderQ(); }
+ else { finish(); }
+}
+function gameBack(){
+ if(gi===0){go('home');return;}
+ gi--;
+ const k=profile.history.pop(); const opt=QUESTIONS[gi][k];
+ if(opt.add)for(const key in opt.add)profile[key]-=opt.add[key];
+ renderQ();
+}
+
+/* ================= DIRECT ================= */
+const THEMES=[["힐링","🌿"],["액티브","⚡"],["미식","🍶"],["문화","🏛️"],["공예","🎨"],["온천","♨️"]];
+let dSel={theme:new Set(),party:"개인",dur:"당일"};
+function initDirect(){
+ const t=document.getElementById('dTheme');t.innerHTML="";
+ THEMES.forEach(([name,em])=>{const p=document.createElement('div');p.className="pill";p.innerHTML=`${em} ${name}`;p.onclick=()=>{p.classList.toggle('on');if(dSel.theme.has(name))dSel.theme.delete(name);else dSel.theme.add(name);};t.appendChild(p);});
+ const party=document.getElementById('dParty');party.innerHTML="";
+ [["개인","🙋 혼자"],["팀","👯 2인 이상"]].forEach(([v,l])=>{const p=document.createElement('div');p.className="pill"+(dSel.party===v?" on":"");p.textContent=l;p.onclick=()=>{dSel.party=v;[...party.children].forEach(c=>c.classList.remove('on'));p.classList.add('on');};party.appendChild(p);});
+ const dur=document.getElementById('dDur');dur.innerHTML="";
+ [["당일","☀️ 당일"],["숙박","🌙 1박 2일"]].forEach(([v,l])=>{const p=document.createElement('div');p.className="pill"+(dSel.dur===v?" on":"");p.textContent=l;p.onclick=()=>{dSel.dur=v;[...dur.children].forEach(c=>c.classList.remove('on'));p.classList.add('on');};dur.appendChild(p);});
+}
+function runDirect(){
+ profile=resetProfile();
+ if(dSel.theme.size===0)profile.힐링=1;
+ dSel.theme.forEach(t=>{profile[t]=(profile[t]||0)+2;});
+ profile.party=dSel.party; profile.dur=dSel.dur;
+ finish();
+}
+
+/* ================= RECOMMENDATION ENGINE (rule-based) ================= */
+function topThemes(){
+ const order=["힐링","액티브","미식","문화","공예","농촌","온천"];
+ return order.map(t=>[t,profile[t]||0]).sort((a,b)=>b[1]-a[1]);
+}
+function scoreItem(themes,tags){
+ let s=0; const tt=topThemes();
+ themes.forEach(th=>{ s+=(profile[th]||0)*3; });
+ // photo preference
+ if(profile.포토_x>0 && (tags||[]).includes("포토")) s+=2;
+ if((tags||[]).includes("온천") && (profile.온천||0)>0) s+=3;
+ return s;
+}
+function pickCourse(){
+ const tt=topThemes();
+ const top1=tt[0][0];
+ // ---- partner (필수) ----
+ let partnerPool=PARTNERS.map(p=>({...p,sc:scoreItem(p.t,[])}))
+   .sort((a,b)=>b.sc-a.sc || a.price-b.price);
+ // seasonal: 사과따기 봄/여름엔 뒤로
+ const month=new Date().getMonth()+1;
+ partnerPool=partnerPool.filter(p=>!(p.season==="가을" && (month<9||month>11)) || partnerPool.length<2);
+ let partner=partnerPool[0];
+ // 2번째 파트너(팀·미식/공예일 때 하나 더)
+ let partner2=partnerPool.find(p=>p.n!==partner.n && p.t.some(x=>x!==partner.t[0]));
+ // ---- spots (관광지 2곳: 반값여행 요건) ----
+ let spotPool=SPOTS.map(s=>({...s,sc:scoreItem(s.t,s.tag)})).sort((a,b)=>b.sc-a.sc);
+ // 온천 힐링/숙박이면 온천 관광지 포함
+ let spots=[];
+ const wantsOncheon=(profile.온천||0)>0||profile.힐링>=2;
+ // 아침 원도심 앵커
+ const anchor=spotPool.find(s=>s.slot==="morning")||spotPool[0];
+ spots.push(anchor);
+ for(const s of spotPool){ if(spots.length>=2)break; if(s.n===anchor.n)continue;
+   if(profile.dur==="숙박" && wantsOncheon && !spots.some(x=>x.t.includes("온천")) && s.t.includes("온천")){spots.unshift(); } 
+   spots.push(s);
+ }
+ // 숙박+온천 선호면 저녁 온천 관광지 보장
+ if(profile.dur==="숙박" && wantsOncheon && !spots.some(x=>x.t.includes("온천"))){
+   const onc=spotPool.find(s=>s.t.includes("온천")); if(onc){spots[1]=onc;}
+ }
+ spots=spots.slice(0,2);
+ // ---- eat ----
+ const eatKey=(top1==="미식")?"미식":(top1==="힐링"?"힐링":"기본");
+ const eatList=EATS[eatKey]||EATS.기본; const eat=eatList[Math.floor(Math.random()*eatList.length)];
+ return {partner,partner2:(top1==="미식"||top1==="공예")?partner2:null,spots,eat};
+}
+
+/* ---- traveler type ---- */
+function travelerType(){
+ const heal=profile.힐링+ (profile.온천||0), act=profile.액티브;
+ const food=profile.미식, craft=profile.공예;
+ let base,em;
+ if(heal>=act){ if(food>=craft){base="온천 미식러";em="🍶";} else {base="느린 손끝 힐러";em="🎨";} }
+ else { if(food>=craft){base="먹고 노는 탐험가";em="🍻";} else {base="체험 수집가";em="🧗";} }
+ const pre=profile.dur==="숙박"?"여유로운 ":"부지런한 ";
+ return {label:pre+base, em, party:profile.party, dur:profile.dur};
+}
+
+/* ================= REFUND CALC ================= */
+function calcRefund(course){
+ const isTeam=profile.party==="팀"; const isStay=profile.dur==="숙박";
+ const head=isTeam?2:1;
+ let items=[];
+ // 파트너 체험비 (per person)
+ items.push({label:course.partner.n,amt:course.partner.price*head});
+ if(course.partner2)items.push({label:course.partner2.n,amt:course.partner2.price*head});
+ // 유료 관광지 입장료
+ course.spots.forEach(s=>{ if(!s.free&&s.price)items.push({label:s.n+" 입장",amt:s.price*head}); });
+ // 식음 (1인 15,000 가정)
+ items.push({label:course.eat.n+" 식사(추정)",amt:15000*head});
+ // 숙박
+ if(isStay)items.push({label:"숙박(추정)",amt:100000*(isTeam?1:1)});
+ const total=items.reduce((a,b)=>a+b.amt,0);
+ const rate=isStay?0.5:0.3;
+ const minReq=isTeam?100000:50000;
+ const maxRefund=isTeam?200000:100000;
+ const raw=Math.floor(total*rate/1000)*1000;
+ const refund=Math.min(raw,maxRefund);
+ const shortfall=total<minReq?minReq-total:0;
+ return {items,total,rate,minReq,maxRefund,refund,shortfall,net:total-refund,isTeam,isStay,head};
+}
+function won(n){return n.toLocaleString('ko-KR')+"원";}
+
+/* ================= FINISH / RENDER RESULT ================= */
+const LOAD_MSGS=["충주 구석구석 뒤지는 중…","취향에 맞는 관광지 고르는 중…","반값여행 환급액 계산 중…","코스 순서 짜는 중…"];
+function finish(){
+ go('load');
+ let i=0; const lm=document.getElementById('loadMsg');
+ const iv=setInterval(()=>{i++;lm.textContent=LOAD_MSGS[i%LOAD_MSGS.length];},520);
+ setTimeout(()=>{clearInterval(iv); renderResult(); go('result'); window.scrollTo(0,0);},1500);
+}
+function renderResult(){
+ const c=pickCourse(); const ty=travelerType(); const rf=calcRefund(c);
+ // build ordered timeline
+ let stops=[];
+ stops.push({slot:"오전",...spotStop(c.spots[0])});
+ stops.push({slot:"점심",icon:"🍽️",name:c.eat.n,tags:[["spot",c.eat.c]],p:`내비 인기 검색 ${c.eat.r}. 대표자 명의 카드로 결제하면 반값여행 소비로 인정돼요.`});
+ stops.push({slot:"오후",...partnerStop(c.partner)});
+ if(c.partner2)stops.push({slot:"오후",...partnerStop(c.partner2)});
+ stops.push({slot:profile.dur==="숙박"?"저녁":"마무리",...spotStop(c.spots[1])});
+
+ const box=document.getElementById('resultBox');
+ box.innerHTML=`
+  <div class="resultHead">
+    <div class="typeEm">${ty.em}</div>
+    <div class="typeK">당신의 충주 여행 유형</div>
+    <h2>${ty.label}</h2>
+    <div class="tline">${typeLine(ty)}</div>
+    <div class="chips">
+      <i>${profile.party==="팀"?"👯 팀 여행":"🙋 나홀로"}</i>
+      <i>${profile.dur==="숙박"?"🌙 1박 2일":"☀️ 당일"}</i>
+      <i>#${topThemes()[0][0]}</i>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="lb"><b>추천 코스</b><span class="n">관광지 ${c.spots.length}곳 · 파트너 체험 ${c.partner2?2:1}곳</span></div>
+    <div class="tl">${stops.map(renderStop).join("")}</div>
+  </div>
+
+  ${refundCard(rf)}
+
+  <div class="sec" style="padding-top:20px">
+    <div class="lb"><b>공모·반값여행 요건</b></div>
+    <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);font-size:12.5px;color:var(--ink-2)">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:7px"><span style="color:var(--green);font-weight:800">✓</span> (유·무료)관광지 <b>${c.spots.length}곳</b> 포함 — 반값여행 '관광지 2곳 이상' 충족</div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--green);font-weight:800">✓</span> 파트너사 유료체험 <b>${c.partner2?2:1}곳</b> 포함 — 지역 소비 발생 요건 충족</div>
+    </div>
+  </div>
+
+  <div class="acts">
+    <button class="btn pri" onclick="finish()">🎲 다른 코스 다시 추천</button>
+    <button class="btn gold" onclick="go('halfprice')">💸 반값여행 신청·인증하러 가기</button>
+    <button class="btn sec" onclick="go('home')">처음으로</button>
+  </div>
+  <p class="footNote" style="padding-bottom:24px">가격·환급액은 공개 후기·공식자료 기반 <b>추정 참고치</b>입니다(파트너사 확정 견적으로 교체 예정). 실제 신청·환급은 충주반값여행 공식 절차를 따릅니다.</p>
+ `;
+}
+function spotStop(s){
+ return {icon:s.free?"📍":"🎟️",name:s.n,
+  tags:[[s.free?"free":"paid", s.free?"무료 관광지":won(s.price)+" 입장"],["spot",s.hub]],
+  p:s.d};
+}
+function partnerStop(p){
+ return {icon:"🤝",name:p.n,
+  tags:[["partner","파트너 체험"],["paid",won(p.price)+(p.est?"~":"")]],
+  p:p.note+" · 대상: "+p.for, sat:p.sat};
+}
+function renderStop(st){
+ const tags=(st.tags||[]).map(([cls,tx])=>`<span class="badge ${cls}">${tx}</span>`).join("");
+ return `<div class="stop"><div class="dot">${st.icon}</div><div class="stopbody">
+   <div class="r1"><span class="slot">${st.slot}</span><b>${st.name}</b></div>
+   <div class="r1" style="margin-top:6px">${tags}</div>
+   <p>${st.p}</p>
+   ${st.sat?`<div class="meta"><span class="sat">😊 후기 만족도 ${st.sat}</span></div>`:""}
+ </div></div>`;
+}
+function typeLine(ty){
+ const map={"🍶":"온천에 몸 담그고 지역 술 한 잔, 느긋하게 충주를 맛보는 타입.","🎨":"손끝으로 무언가 만들며 조용히 충전하는 힐링 타입.","🍻":"많이 움직이고 잘 먹는, 에너지 넘치는 탐험 타입.","🧗":"안 해본 체험을 수집하는 호기심 많은 액티브 타입."};
+ return map[ty.em]||"충주를 나만의 방식으로 즐기는 타입.";
+}
+function refundCard(rf){
+ return `
+ <div class="refund">
+   <div class="rt"><div class="g">💸</div><div><b>충주반값여행 환급 시뮬레이션</b><span>${rf.isStay?"숙박 50%":"당일 30%"} · ${rf.isTeam?"팀(2인 기준)":"개인 1인"}</span></div></div>
+   <div class="body">
+     <div class="qual">
+       <div class="q ok"><div class="ic">✅</div><div class="t">관광지 2곳</div><div class="d">방문 인증</div></div>
+       <div class="q ok"><div class="ic">✅</div><div class="t">파트너 소비</div><div class="d">체험 결제</div></div>
+       <div class="q ${rf.shortfall?'no':'ok'}"><div class="ic">${rf.shortfall?'⚠️':'✅'}</div><div class="t">최소 소비</div><div class="d">${won(rf.minReq)}</div></div>
+     </div>
+     <div class="calc">
+       ${rf.items.map(it=>`<div class="row"><span>${it.label}</span><span>${won(it.amt)}</span></div>`).join("")}
+       <div class="row tot"><span>예상 소비 합계</span><span>${won(rf.total)}</span></div>
+     </div>
+     ${rf.shortfall?`<div class="warn">⚠️ 환급 최소 소비액까지 <b>${won(rf.shortfall)}</b> 부족해요. 식음·쇼핑을 조금 더 하면 환급 대상이 됩니다.</div>`:""}
+     <div class="refundBig">
+       <div class="lab">예상 환급 포인트 (${rf.isStay?"50":"30"}% · 상한 ${won(rf.maxRefund)})</div>
+       <div class="amt">${won(rf.refund)}</div>
+       <div class="net">충주사랑상품권 포인트 · 실부담 약 ${won(rf.net)}</div>
+     </div>
+   </div>
+ </div>`;
+}
+
+/* ================= HALFPRICE HELPER ================= */
+const HP_STEPS=[
+ {n:1,t:"사전신청 접수",p:"여행 1일 전까지 신청. 참가자 신분증 사본, 본인 명의 카드 앞 8자리(최대 2장) 입력.",due:"여행 1일 전 필수"},
+ {n:2,t:"신청 승인 받기",p:"콜센터가 서류 확인 후 접수번호 포함 승인 문자 발송. 승인 후에 여행 가능.",due:"1~3일 이내(평일)"},
+ {n:3,t:"충주 여행 즐기기",p:"관광지 2개소 이상에서 간판·랜드마크 배경 단체사진. 소비 인정 제외 업종 피하고 영수증 챙기기.",due:""},
+ {n:4,t:"정산신청 접수",p:"충주사랑상품권 앱 가입 후, 관광지 사진 + 소비 영수증 업로드.",due:"여행 후 7일 이내"},
+ {n:5,t:"환급 포인트 지급",p:"대표자 명의 충주사랑상품권 앱으로 모바일 포인트 지급.",due:"정산 후 3일 이내"},
+ {n:6,t:"포인트 사용",p:"충주사랑상품권 가맹점에서 사용. 2026.12.31까지(미사용 시 소멸).",due:"~2026.12.31"},
+];
+const CHECKS=[
+ {t:"충주사랑상품권 앱 설치·회원가입",s:"대표자 명의 휴대폰 필수"},
+ {t:"관광지 2곳 이상 단체사진",s:"간판·랜드마크 배경 + 일행 얼굴 식별"},
+ {t:"지출 영수증 (대표자 명의)",s:"카드·간편결제·현금영수증 (간이영수증·세금계산서 불가)"},
+ {t:"충주사랑상품권 카드번호",s:"대표자 명의"},
+ {t:"숙박이용확인서 + 결제영수증",s:"숙박여행만 · 미제출 시 당일로 인정"},
+];
+const CONSUME=[
+ {n:"체험·공방",ok:true},{n:"식당·카페",ok:true},{n:"양조장·와이너리",ok:true},{n:"기념품·쇼핑",ok:true},
+ {n:"온천·사우나",ok:true},{n:"스크린골프",ok:true},{n:"숙박",ok:true},
+ {n:"주유소",ok:false},{n:"렌터카",ok:false},{n:"병원·약국",ok:false},{n:"대형마트",ok:false},
+ {n:"골프장",ok:false},{n:"버스·기차·택시",ok:false},{n:"금은방",ok:false},{n:"학원",ok:false},{n:"유흥업소",ok:false},
+];
+function initHalfprice(){
+ const steps=document.getElementById('hpSteps');steps.innerHTML="";
+ HP_STEPS.forEach(s=>{const d=document.createElement('div');d.className="stepItem";
+  d.innerHTML=`<div class="stepNum ${s.n>=4?'gold':''}">${s.n}</div><div class="stepTx"><b>${s.t}</b><p>${s.p}</p>${s.due?`<span class="due">⏱ ${s.due}</span>`:""}</div>`;
+  steps.appendChild(d);});
+ const cl=document.getElementById('checklist');cl.innerHTML="";
+ CHECKS.forEach((c,idx)=>{const d=document.createElement('div');d.className="chk";
+  d.innerHTML=`<div class="box">✓</div><div class="ct"><b>${c.t}</b><span>${c.s}</span></div>`;
+  d.onclick=()=>{d.classList.toggle('on');updateChk();};cl.appendChild(d);});
+ updateChk();
+ const g=document.getElementById('ccGrid');g.innerHTML="";
+ CONSUME.forEach(c=>{const b=document.createElement('div');b.className="ccItem";b.textContent=c.n;
+  b.onclick=()=>{b.classList.toggle(c.ok?'ok':'no');showCC();};g.appendChild(b);});
+}
+function updateChk(){
+ const all=document.querySelectorAll('#checklist .chk');const done=document.querySelectorAll('#checklist .chk.on').length;
+ document.getElementById('chkFill').style.width=(done/all.length*100)+"%";
+ const note=document.getElementById('chkNote');
+ note.textContent=done===all.length?"✅ 정산 준비 완료! 바로 정산 신청하세요":`여행 후 정산에 필요한 서류 (${done}/${all.length})`;
+}
+function showCC(){
+ const okN=document.querySelectorAll('#ccGrid .ccItem.ok').length;
+ const noN=document.querySelectorAll('#ccGrid .ccItem.no').length;
+ const out=document.getElementById('ccOut');
+ if(okN+noN===0){out.className="ccOut";return;}
+ out.className="ccOut show";
+ if(noN>0){out.style.background="#fdf0ec";out.style.color="#c0492a";
+  out.innerHTML=`⚠️ 선택 중 <b>${noN}개</b>는 환급 제외 업종이에요. 인정 소비 ${okN}개만 영수증을 챙기세요.`;}
+ else{out.style.background="#eaf6ef";out.style.color="#2a7d55";
+  out.innerHTML=`✅ 모두 환급 인정 소비예요! 영수증 잘 챙기면 최대 50%까지 환급돼요.`;}
+}
+
+/* ================= NAV ================= */
+function go(name){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+ document.getElementById('s-'+name).classList.add('on');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));
+ const navMap={home:'nav-home',game:'nav-game',direct:'nav-direct',halfprice:'nav-halfprice',result:'nav-game',load:'nav-game'};
+ const nb=document.getElementById(navMap[name]); if(nb)nb.classList.add('on');
+ if(name==='direct')initDirect();
+ if(name==='halfprice')initHalfprice();
+ window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
